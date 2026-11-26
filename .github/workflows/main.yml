@@ -36,9 +36,10 @@ jobs:
             --without-libssh2 \
             --without-libgcrypt \
             --without-libnettle \
+            --without-libgmp \
             --with-wintls \
             --enable-bittorrent \
-            --enable-metalink \
+            --disable-metalink \
             --enable-static \
             --disable-shared \
             ARIA2_STATIC=yes \
