@@ -1,21 +1,21 @@
-name: Build Windows aria2c.exe
+name: Build Universal Windows aria2c.exe (32 & 64-bit)
 
 on:
   workflow_dispatch:
 
 jobs:
-  build-win64:
+  build-universal-win:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout aria2 source
         uses: actions/checkout@v4
 
-      - name: Install MinGW-w64 cross-compiler
+      - name: Install MinGW-w64 32-bit cross-compiler
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            g++-mingw-w64-x86-64 \
-            gcc-mingw-w64-x86-64 \
+            g++-mingw-w64-i686 \
+            gcc-mingw-w64-i686 \
             autoconf \
             automake \
             autopoint \
@@ -23,11 +23,11 @@ jobs:
             pkg-config \
             make
 
-      - name: Configure and Build aria2c.exe
+      - name: Configure and Build Universal aria2c.exe
         run: |
           autoreconf -i
           ./configure \
-            --host=x86_64-w64-mingw32 \
+            --host=i686-w64-mingw32 \
             --without-libxml2 \
             --without-libexpat \
             --without-sqlite3 \
@@ -42,13 +42,13 @@ jobs:
             --enable-static \
             --disable-shared \
             ARIA2_STATIC=yes \
-            CPPFLAGS="-I/usr/x86_64-w64-mingw32/include" \
-            LDFLAGS="-L/usr/x86_64-w64-mingw32/lib -static -static-libgcc -static-libstdc++"
+            CPPFLAGS="-I/usr/i686-w64-mingw32/include" \
+            LDFLAGS="-L/usr/i686-w64-mingw32/lib -static -static-libgcc -static-libstdc++"
           make -j$(nproc)
-          x86_64-w64-mingw32-strip src/aria2c.exe
+          i686-w64-mingw32-strip src/aria2c.exe
 
-      - name: Upload aria2c.exe
+      - name: Upload Universal aria2c.exe
         uses: actions/upload-artifact@v4
         with:
-          name: aria2c-win64
+          name: aria2c-win-universal
           path: src/aria2c.exe
